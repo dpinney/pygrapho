@@ -103,12 +103,12 @@ def render_file(model, options, layout, path=None, open_file=False):
 	if open_file:
 		webbrowser.open_new(Path(path).resolve().as_uri())
 
-def convert_networkx(nx_graph):
-	''' Convert the [nx_graph] to a model that can be used with pygrapho render functions. '''
+def convert_networkx(nx_graph, *, labels=True):
+	'''Convert a NetworkX graph. Set labels=False to omit node IDs from the display and exported data.'''
 	# ElGrapho edges reference positions in the node array, not NetworkX IDs.
 	positions = {key: i for i, key in enumerate(nx_graph.nodes())}
 	return {
-		'nodes': [{'group':0, 'label':key} for key in positions],
+		'nodes': [{'group': 0, 'label': key} if labels else {'group': 0} for key in positions],
 		'edges': [{'from':positions[u], 'to':positions[v]} for u, v in nx_graph.edges()]
 	}
 

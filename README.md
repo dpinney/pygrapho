@@ -52,6 +52,8 @@ model = pygrapho.convert_networkx(G)
 pygrapho.render_file(model, pygrapho._test_options, 'ForceDirected', open_file=True)
 ```
 
+For dense graphs, labels can hide the nodes and slow down zooming. Use `model = pygrapho.convert_networkx(G, labels=False)` to leave node IDs out of the exported graph. This also works with IDs such as UUIDs that JSON cannot encode. The node order and edges stay the same.
+
 ![random tree force directed](https://raw.githubusercontent.com/dpinney/pygrapho/main/graphic_nx_tree.png)
 
 If you'd like more information on the various options available, please see the [ElGrapho documentation, v2.4.0](https://github.com/ericdrowell/ElGrapho/tree/cbb44c8f0e8c18d8c12488583442c1feb53d7679). There are lots of different layout and styling types:
