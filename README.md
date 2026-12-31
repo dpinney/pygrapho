@@ -42,12 +42,12 @@ pygrapho.render_file(pygrapho._chord_model_example(), pygrapho._test_options, 'C
 
 ![10k node chord graph](https://raw.githubusercontent.com/dpinney/pygrapho/main/graphic_chord.png)
 
-If you already have a networkx graph, you can convert it automatically:
+To convert a NetworkX graph, install NetworkX with `python -m pip install "networkx>=3.2"`. This example uses a fixed seed to generate the same 100-node tree each time.
 
 ```python
 import networkx as nx
 import pygrapho
-G = nx.generators.trees.random_tree(100)
+G = nx.random_labeled_tree(100, seed=123)
 model = pygrapho.convert_networkx(G)
 pygrapho.render_file(model, pygrapho._test_options, 'ForceDirected', open_file=True)
 ```
