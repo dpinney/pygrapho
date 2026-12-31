@@ -10,16 +10,16 @@
 		</style>
 	</head>
 	<body>
-		<div id="container" STYLING_INSERT_HERE></div>
+		<div id="container" $STYLING_INSERT_HERE></div>
 		<script>
-ELGRAPHO_LIB
+$ELGRAPHO_LIB
 		</script>
 		<script>
-			let model = MODEL_INSERT_HERE;
+			let model = $MODEL_INSERT_HERE;
 			let graph = new ElGrapho({
 				'container': document.getElementById('container'),
-				'model': MODEL_TYPE_HERE,
-				GRAPHO_OPTIONS_HERE
+				'model': $MODEL_TYPE_HERE,
+				$GRAPHO_OPTIONS_HERE
 			});
 		</script>
 	</body>
