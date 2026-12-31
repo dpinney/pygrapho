@@ -15,5 +15,8 @@ setup(
 	author_email='david@pinney.org',
 	url='https://github.com/dpinney/pygrapho/',
 	packages = ['pygrapho'],
+	package_data={'pygrapho': [
+		'ElGrapho.html', 'ElGrapho.2.4.0.min.js', 'graph_small.json', 'graph_les_mis.json',
+	]},
 	include_package_data=True
 )
