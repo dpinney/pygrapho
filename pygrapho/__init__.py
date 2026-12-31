@@ -77,9 +77,16 @@ def _render(model, options, layout, file_out=False):
 def render_jup(model, options, layout):
 	''' Render in jupyter a [model] with [options] and a given [layout].
 	For valid formats, see pygrapho.MODEL_SCHEMA_EXAMPLE and pygrapho.OPTIONS'''
-	from IPython.core.display import display, HTML
-	contents = _render(model, options, layout)
-	return display(HTML(contents))
+	from html import escape
+	from IPython.display import display, IFrame
+	# Each output needs its own container, script scope and document styles.
+	contents = _render(model, options, layout, file_out=True)
+	return display(IFrame(
+		'about:blank',
+		width=options.get('width', 500),
+		height=options.get('height', 500),
+		extras=['title="Interactive graph"', 'sandbox="allow-scripts"', f'srcdoc="{escape(contents)}"'],
+	))
 
 def render_file(model, options, layout, path=None, open_file=False):
 	''' Render to file with a [model] with [options] and a given [layout].
