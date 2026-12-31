@@ -5,8 +5,10 @@
 		<meta content="utf-8" http-equiv="encoding">
 		<style>
 			html, body {
-				background-color:#f8f8f8; margin:0; border:0; padding:0; overflow:hidden;
+				background-color:#f8f8f8; margin:0; border:0; padding:0;
 			}
+			/* Keep fixed graphs scrollable without adding a baseline gap to full-window graphs. */
+			#container > div { vertical-align: top; }
 		</style>
 	</head>
 	<body>
