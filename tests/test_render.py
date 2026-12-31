@@ -37,6 +37,12 @@ class RenderTests(unittest.TestCase):
                     self.assertEqual(path.read_text(), 'last good graph')
                     show.assert_not_called()
 
+    def test_fixed_size_graph_does_not_clip_the_page(self):
+        # The default 500px canvas can put Zoom and Reset outside a narrow window.
+        page = pg._render(pg._manual_example(), {}, 'None', file_out=True)
+        styles = page.split('<style>', 1)[1].split('</style>', 1)[0]
+        self.assertNotRegex(styles, r'overflow(?:-[xy])?\s*:\s*(?:hidden|clip)\b')
+
     def test_open_uses_a_local_file_uri(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(pg.webbrowser, 'open_new') as show:
             path = Path(tmp) / 'Lake #2 – 50%.html'
