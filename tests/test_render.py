@@ -65,6 +65,22 @@ class RenderTests(unittest.TestCase):
 
 
 class NetworkXTests(unittest.TestCase):
+    def test_dense_networkx_graph_can_omit_labels_without_dropping_nodes_or_edges(self):
+        graph = Mock()
+        first = object()  # A valid NetworkX key that cannot be a JSON label.
+        graph.nodes.return_value = [first, 'Lake', 70, 'isolated']
+        graph.edges.return_value = [(70, first), (70, first), ('Lake', 'Lake')]
+
+        model = pg.convert_networkx(graph, labels=False)
+        self.assertEqual(model['nodes'], [{'group': 0}] * 4)
+        self.assertEqual(model['edges'], [{'from': 2, 'to': 0}, {'from': 2, 'to': 0},
+                                          {'from': 1, 'to': 1}])
+        model['nodes'][0]['group'] = 1
+        self.assertEqual(model['nodes'][1]['group'], 0)
+        page = pg._render(model, {}, 'Chord', file_out=True)
+        text = page.rsplit('let model = ', 1)[1]
+        self.assertEqual(json.JSONDecoder().raw_decode(text)[0], model)
+
     def test_edges_follow_node_positions_including_loops_and_repeats(self):
         for labels in [['Elm', 40, 'Lake'], [2, 0, 1], [0, 1, 2]]:
             with self.subTest(labels=labels):
