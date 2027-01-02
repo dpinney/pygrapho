@@ -1,6 +1,8 @@
 """Exercise the public file and NetworkX APIs without opening a web browser."""
 import json
 from pathlib import Path
+import shutil
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
@@ -36,6 +38,28 @@ class RenderTests(unittest.TestCase):
                         pg.render_file(model, {}, layout, path=path, open_file=True)
                     self.assertEqual(path.read_text(), 'last good graph')
                     show.assert_not_called()
+
+    @unittest.skipUnless(shutil.which('node'), 'Node.js is needed to run the bundled renderer')
+    def test_viewport_centers_constant_axes(self):
+        # Exercise the exported script without needing a DOM or a WebGL context.
+        page = pg._render(pg.MODEL_SCHEMA_EXAMPLE, {}, 'None')
+        script = page.split('<script>', 1)[1].split('</script>', 1)[0]
+        subprocess.run(['node', '-e', """
+const assert = require('assert').strict;
+const scope = {window: {}};
+require('vm').runInNewContext(require('fs').readFileSync(0, 'utf8'), scope);
+function fit(points, uniform = false) {
+    const nodes = points.map(([x, y]) => ({x, y}));
+    scope.ElGrapho.prototype.fitToViewport.call({model: {nodes}}, uniform);
+    return nodes.map(({x, y}) => [x, y]);
+}
+assert.deepEqual(fit([[3, 7]]), [[0, 0]]);
+assert.deepEqual(fit([[4, 1], [4, 3]]), [[0, -0.95], [0, 0.95]]);
+assert.deepEqual(fit([[1, 4], [3, 4]]), [[-0.95, 0], [0.95, 0]]);
+assert.deepEqual(fit([[0, 0], [2, 4]]), [[-0.95, -0.95], [0.95, 0.95]]);
+assert.deepEqual(fit([[3, 7], [3, 7]], true), [[0, 0], [0, 0]]);
+assert.deepEqual(fit([[0, 0], [2, 4]], true), [[-0.475, -0.95], [0.475, 0.95]]);
+"""], input=script, encoding='utf-8', check=True)
 
     def test_fixed_size_graph_does_not_clip_the_page(self):
         # The default 500px canvas can put Zoom and Reset outside a narrow window.

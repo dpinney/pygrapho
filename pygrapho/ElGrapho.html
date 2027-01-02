@@ -15,6 +15,29 @@
 		<div id="container" $STYLING_INSERT_HERE></div>
 		<script>
 $ELGRAPHO_LIB
+
+			// ElGrapho 2.4.0 divides by zero if all nodes share an x or y coordinate.
+			// Keep the same 5% total margin, with a constant axis centered at zero.
+			ElGrapho.prototype.fitToViewport = function (uniform) {
+				const nodes = this.model.nodes;
+				let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+				for (const {x, y} of nodes) {
+					minX = Math.min(minX, x);
+					minY = Math.min(minY, y);
+					maxX = Math.max(maxX, x);
+					maxY = Math.max(maxY, y);
+				}
+				const width = maxX - minX, height = maxY - minY;
+				const centerX = minX + width / 2, centerY = minY + height / 2;
+				const scale = span => span === 0 ? 0 : 1.9 / span;
+				const sharedSpan = Math.max(width, height);
+				const scaleX = scale(uniform ? sharedSpan : width);
+				const scaleY = scale(uniform ? sharedSpan : height);
+				for (const node of nodes) {
+					node.x = (node.x - centerX) * scaleX;
+					node.y = (node.y - centerY) * scaleY;
+				}
+			};
 		</script>
 		<script>
 			let model = $MODEL_INSERT_HERE;
